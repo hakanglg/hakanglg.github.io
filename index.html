@@ -1,80 +1,427 @@
 <!DOCTYPE html>
-<html>
-<head>
-  <base href="/">
-  <meta charset="UTF-8">
-  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
-  <meta name="description" content="Created with Flutter">
+<html lang="en">
 
-  <!-- iOS meta tags & icons -->
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <meta name="apple-mobile-web-app-title" content="Hakan GOLGE">
-  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hakan GOLGE — Mobile Product Engineer</title>
+  <meta name="description"
+    content="Hakan GOLGE is a mobile product engineer who builds end-to-end — from Flutter & Swift apps to backend, CI/CD, and App Store growth.">
+  <meta name="author" content="Hakan GOLGE">
+  <meta name="theme-color" content="#08080A">
+
+  <!-- Open Graph -->
+  <meta property="og:title" content="Hakan GOLGE — Mobile Product Engineer">
+  <meta property="og:description"
+    content="End-to-end mobile product engineer. Flutter, Swift, backend, CI/CD, ASO — from idea to top charts.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://hakangolge.com">
+  <meta property="og:image" content="https://hakangolge.com/icons/Icon-512.png">
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Syne:wght@500;700;800&family=DM+Sans:wght@400;500&family=JetBrains+Mono:wght@400&display=swap"
+    rel="stylesheet">
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/animations.css">
 
   <!-- Favicon -->
-  <link rel="shortcut icon" href="/favicon.ico" type="image/x-icon">
-  <link rel="icon" href="/favicon.ico" type="image/x-icon">
-
-  <title>Hakan GOLGE</title>
-  <link rel="manifest" href="manifest.json">
-
-  <script>
-    window.flutterWebRenderer = "html";
-    const serviceWorkerVersion = "2741973944";
-  </script>
-
-  <script src="flutter.js" defer></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.12.2/lottie.min.js"></script>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="apple-touch-icon" href="icons/Icon-192.png">
 </head>
+
 <body>
-<div id="splash-screen" style="position: fixed; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; background-color: #FFFFFF; z-index: 999;">
-  <div id="lottie-container" style="width: 200px; height: 200px;"></div>
-</div>
 
-<script>
-  window.addEventListener('load', function() {
-    var animation = lottie.loadAnimation({
-      container: document.getElementById('lottie-container'),
-      renderer: 'svg',
-      loop: true,
-      autoplay: true,
-      path: 'assets/lottie/lottie_loading.json'
-    });
+  <!-- Custom Cursor -->
+  <div class="cursor" id="cursor"></div>
 
-    _flutter.loader.loadEntrypoint({
-      serviceWorker: {
-        serviceWorkerVersion: serviceWorkerVersion,
-      },
-      onEntrypointLoaded: async function(engineInitializer) {
-        try {
-          const appRunner = await engineInitializer.initializeEngine();
-          // Smooth fade out animation
-          var splashScreen = document.getElementById('splash-screen');
-          splashScreen.style.transition = 'opacity 0.5s ease';
-          splashScreen.style.opacity = '0';
+  <!-- Glow orb that follows mouse -->
+  <div class="glow-orb" id="glowOrb"></div>
 
-          setTimeout(function() {
-            splashScreen.remove();
-          }, 500);
+  <!-- Grain overlay -->
+  <div class="grain" aria-hidden="true"></div>
 
-          await appRunner.runApp();
-        } catch (error) {
-          console.error('Flutter initialization error:', error);
-        }
-      }
-    });
-  });
-</script>
+  <!-- Navigation -->
+  <nav class="nav" id="nav">
+    <div class="nav__inner">
+      <a href="#" class="nav__logo">HG<span style="color: var(--accent)">.</span></a>
+      <button class="nav__toggle" id="navToggle" aria-label="Toggle menu">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+      <ul class="nav__links" id="navLinks">
+        <li><a href="#about" class="nav__link"><span class="nav__idx">01</span> About</a></li>
+        <li><a href="#experience" class="nav__link"><span class="nav__idx">02</span> Experience</a></li>
+        <li><a href="#apps" class="nav__link"><span class="nav__idx">03</span> Apps</a></li>
+        <li><a href="#contact" class="nav__link"><span class="nav__idx">04</span> Contact</a></li>
+        <li><a href="https://drive.google.com/file/d/1qHUwM4J6SKLYmAfZAAjhbqwooRaUyHf2/view?usp=sharing"
+            class="nav__resume" target="_blank" rel="noopener">Resume</a></li>
+      </ul>
+    </div>
+  </nav>
 
-<style>
-  body {
-    margin: 0;
-    overflow: hidden;
-    position: fixed;
-    width: 100%;
-    height: 100%;
-  }
-</style>
+  <!-- Mobile overlay -->
+  <div class="mobile-overlay" id="mobileOverlay">
+    <ul class="mobile-overlay__links">
+      <li><a href="#about"><span class="nav__idx">01</span> About</a></li>
+      <li><a href="#experience"><span class="nav__idx">02</span> Experience</a></li>
+      <li><a href="#apps"><span class="nav__idx">03</span> Apps</a></li>
+      <li><a href="#contact"><span class="nav__idx">04</span> Contact</a></li>
+      <li><a href="https://drive.google.com/file/d/1qHUwM4J6SKLYmAfZAAjhbqwooRaUyHf2/view?usp=sharing"
+          class="btn-magnetic" target="_blank" rel="noopener">Resume</a></li>
+    </ul>
+  </div>
+
+  <!-- Hero -->
+  <section class="hero" id="hero">
+    <div class="hero__bg-text" aria-hidden="true">PRODUCT</div>
+    <div class="hero__container">
+      <div class="hero__label reveal stagger-1">Mobile Product Engineer</div>
+      <h1 class="hero__title">
+        <span class="reveal-line stagger-2"><span>Hakan</span></span>
+        <span class="reveal-line stagger-3"><span>GOLGE<span class="hero__title-accent">.</span></span></span>
+      </h1>
+      <div class="hero__bottom">
+        <p class="hero__description reveal stagger-5">
+          I build apps end-to-end — from <strong>Flutter & Swift</strong> frontends to <strong>backend APIs</strong>,
+          <strong>CI/CD pipelines</strong>, and <strong>App Store growth</strong>.
+          Currently at <a href="https://mobven.com" target="_blank" rel="noopener">MOBVEN</a>.
+        </p>
+        <div class="hero__actions reveal stagger-6">
+          <a href="#apps" class="btn-magnetic">
+            See my work
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 12h14" />
+              <path d="m12 5 7 7-7 7" />
+            </svg>
+          </a>
+          <div class="hero__socials">
+            <a href="https://github.com/hakanglg" target="_blank" rel="noopener" aria-label="GitHub">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+                <path
+                  d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z" />
+              </svg>
+            </a>
+            <a href="https://www.linkedin.com/in/hakangolge/" target="_blank" rel="noopener" aria-label="LinkedIn">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+                <path
+                  d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" />
+              </svg>
+            </a>
+            <a href="https://hakangolge.medium.com/" target="_blank" rel="noopener" aria-label="Medium">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+                <path
+                  d="M13.54 12a6.8 6.8 0 01-6.77 6.82A6.8 6.8 0 010 12a6.8 6.8 0 016.77-6.82A6.8 6.8 0 0113.54 12zm7.42 0c0 3.54-1.51 6.42-3.38 6.42-1.87 0-3.39-2.88-3.39-6.42s1.52-6.42 3.39-6.42 3.38 2.88 3.38 6.42M24 12c0 3.17-.53 5.75-1.19 5.75-.66 0-1.19-2.58-1.19-5.75s.53-5.75 1.19-5.75C23.47 6.25 24 8.83 24 12z" />
+              </svg>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="hero__scroll reveal stagger-8">
+      <span class="hero__scroll-text">Scroll</span>
+      <div class="hero__scroll-line"></div>
+    </div>
+  </section>
+
+  <!-- About -->
+  <section class="section" id="about">
+    <div class="section__container">
+      <div class="section__header reveal">
+        <span class="section__idx">01</span>
+        <h2 class="section__title">About Me</h2>
+        <div class="section__line"></div>
+      </div>
+      <div class="about__layout">
+        <div class="about__text">
+          <p class="reveal stagger-1">
+            I'm a self-taught engineer who turned curiosity into a career. What started as tinkering with apps evolved
+            into owning the entire product lifecycle — from architecture to deployment to growth.
+          </p>
+          <p class="reveal stagger-2">
+            I specialize in <strong>Flutter</strong> and <strong>iOS (Swift)</strong> on the frontend, but my scope
+            extends far beyond that. I design <strong>backend APIs</strong>, set up <strong>CI/CD pipelines</strong>,
+            configure <strong>Firebase</strong> infrastructure, optimize <strong>App Store presence with ASO</strong>,
+            and manage the full release cycle.
+          </p>
+          <p class="reveal stagger-3">
+            I think like a product owner, design like a UX engineer, and ship like a one-person team. Multiple apps on
+            the App Store, built and scaled from zero — architecture, backend, frontend, analytics, and growth included.
+          </p>
+        </div>
+        <div class="reveal stagger-4">
+          <p class="about__skills-label">Mobile</p>
+          <div class="skills-orbit" style="margin-bottom: 1.5rem;">
+            <span class="skill-tag">Flutter</span>
+            <span class="skill-tag">Swift</span>
+            <span class="skill-tag">Dart</span>
+            <span class="skill-tag">SwiftUI</span>
+            <span class="skill-tag">UIKit</span>
+            <span class="skill-tag">BLoC / Cubit</span>
+            <span class="skill-tag">MVVM</span>
+            <span class="skill-tag">RxSwift</span>
+          </div>
+          <p class="about__skills-label">Backend & Infrastructure</p>
+          <div class="skills-orbit" style="margin-bottom: 1.5rem;">
+            <span class="skill-tag">Firebase</span>
+            <span class="skill-tag">Supabase</span>
+            <span class="skill-tag">Node.js</span>
+            <span class="skill-tag">.NET Core</span>
+            <span class="skill-tag">REST APIs</span>
+            <span class="skill-tag">Cloud Functions</span>
+            <span class="skill-tag">RevenueCat</span>
+            <span class="skill-tag">LLM Integration</span>
+          </div>
+          <p class="about__skills-label">DevOps & Growth</p>
+          <div class="skills-orbit">
+            <span class="skill-tag">CI/CD</span>
+            <span class="skill-tag">Fastlane</span>
+            <span class="skill-tag">GitHub Actions</span>
+            <span class="skill-tag">Codemagic</span>
+            <span class="skill-tag">Firebase App Distribution</span>
+            <span class="skill-tag">TestFlight</span>
+            <span class="skill-tag">ASO</span>
+            <span class="skill-tag">Firebase Analytics</span>
+            <span class="skill-tag">AdMob</span>
+            <span class="skill-tag">A/B Testing</span>
+            <span class="skill-tag">Crashlytics</span>
+            <span class="skill-tag">App Store Connect</span>
+            <span class="skill-tag">Git</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Experience -->
+  <section class="section" id="experience">
+    <div class="section__container">
+      <div class="section__header reveal">
+        <span class="section__idx">02</span>
+        <h2 class="section__title">Experience</h2>
+        <div class="section__line"></div>
+      </div>
+      <div class="experience__grid reveal stagger-2">
+        <!-- MOBVEN -->
+        <div class="exp-item">
+          <div class="exp-item__date">Sep 2025 — Present</div>
+          <div class="exp-item__content">
+            <h3 class="exp-item__role">Mid Flutter / Mobile Developer</h3>
+            <p class="exp-item__company">at <a href="https://mobven.com" target="_blank" rel="noopener">MOBVEN</a></p>
+            <ul class="exp-item__list">
+              <li>Developing and maintaining mobile applications using Flutter</li>
+              <li>Collaborating with cross-functional teams on large-scale projects</li>
+              <li>Implementing clean architecture patterns and best practices</li>
+            </ul>
+          </div>
+        </div>
+        <!-- Vizyoneks -->
+        <div class="exp-item">
+          <div class="exp-item__date">Sep 2022 — Feb 2025</div>
+          <div class="exp-item__content">
+            <h3 class="exp-item__role">Mobile Developer</h3>
+            <p class="exp-item__company">at <a href="https://vizyoneks.com" target="_blank" rel="noopener">Vizyoneks</a>
+            </p>
+            <ul class="exp-item__list">
+              <li>Coded ULKER sales automation application using Flutter with MVVM architecture</li>
+              <li>Migrated features written in Java to Flutter, including rewriting many features from scratch</li>
+              <li>Developed new implementations and ensured seamless integration with existing Flutter codebase</li>
+              <li>Independently updated, debugged, and deployed the Torku Admin Application using Flutter with BLoC
+                State Management and MVVM architectural design pattern</li>
+              <li>Developed, published, tested, and prepared production versions for two Sales Manager applications</li>
+              <li>Managed version releases, including error resolution and branch control, to ensure smooth updates and
+                stability</li>
+              <li>Actively contributed to the backend futures of the project, utilizing .NET Core SDK to code and
+                optimizing various backend</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Apps -->
+  <section class="apps-section" id="apps">
+    <div class="section__header reveal">
+      <span class="section__idx">03</span>
+      <h2 class="section__title">Apps I've Built</h2>
+      <div class="section__line"></div>
+    </div>
+    <div class="apps__track-wrapper">
+      <div class="apps__track" id="appsTrack">
+
+        <!-- Pixivo -->
+        <div class="app-card reveal stagger-1">
+          <img src="assets/pixivo.png" alt="Pixivo" class="app-card__icon">
+          <div class="app-card__category">Photo & Video</div>
+          <h3 class="app-card__name">Pixivo</h3>
+          <p class="app-card__subtitle">AI Photo Enhancer</p>
+          <p class="app-card__desc">
+            All-in-one AI photo toolkit. Restore old photos, apply artistic style transfers, and enhance image quality
+            with professional results in seconds.
+          </p>
+          <ul class="app-card__tags">
+            <li>AI/ML</li>
+            <li>Photo Processing</li>
+            <li>17+ Languages</li>
+          </ul>
+          <a href="https://apps.apple.com/tr/app/pixivo-ai-photo-enhancer/id6751050095" class="app-card__store"
+            target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+              <path
+                d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z" />
+            </svg>
+            App Store
+          </a>
+        </div>
+
+        <!-- TatarAI -->
+        <div class="app-card reveal stagger-2">
+          <img src="assets/tatarai.png" alt="TatarAI" class="app-card__icon">
+          <div class="app-card__category">Productivity</div>
+          <h3 class="app-card__name">TatarAI</h3>
+          <p class="app-card__subtitle">Crop & Plant Health</p>
+          <p class="app-card__desc">
+            AI-powered agriculture companion. Diagnose plant diseases from photos, get treatment recommendations, and
+            track crop health with location-based insights.
+          </p>
+          <ul class="app-card__tags">
+            <li>AI/ML</li>
+            <li>Camera Analysis</li>
+            <li>Location Services</li>
+          </ul>
+          <a href="https://apps.apple.com/tr/app/tatarai-crop-plant-health/id6745120919" class="app-card__store"
+            target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+              <path
+                d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z" />
+            </svg>
+            App Store
+          </a>
+        </div>
+
+        <!-- Setwise -->
+        <div class="app-card reveal stagger-3">
+          <img src="assets/setwise.png" alt="Setwise" class="app-card__icon">
+          <div class="app-card__category">Health & Fitness</div>
+          <h3 class="app-card__name">Setwise</h3>
+          <p class="app-card__subtitle">Training Performance</p>
+          <p class="app-card__desc">
+            Data-driven workout tracker for lifters. Track sets with weight, reps, and RIR. Get plateau detection,
+            progress analysis, and muscle recovery insights.
+          </p>
+          <ul class="app-card__tags">
+            <li>Live Activities</li>
+            <li>Data Analytics</li>
+            <li>1000+ Exercises</li>
+          </ul>
+          <a href="https://apps.apple.com/tr/app/setwise-training-performance/id6757760643" class="app-card__store"
+            target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+              <path
+                d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z" />
+            </svg>
+            App Store
+          </a>
+        </div>
+
+        <!-- PDF Maker -->
+        <div class="app-card reveal stagger-4">
+          <img src="assets/xovapdf.png" alt="PDF Maker" class="app-card__icon">
+          <div class="app-card__category">Productivity</div>
+          <h3 class="app-card__name">PDF Maker</h3>
+          <p class="app-card__subtitle">PDF Converter</p>
+          <p class="app-card__desc">
+            Convert Word, Excel, PPT, images, and text to PDF. Compress, split, or merge files in seconds.
+            Offline-friendly and optimized for iPhone and iPad.
+          </p>
+          <ul class="app-card__tags">
+            <li>File Conversion</li>
+            <li>Offline Support</li>
+            <li>iPad Optimized</li>
+          </ul>
+          <a href="https://apps.apple.com/tr/app/pdf-maker-pdf-converter/id6742513792" class="app-card__store"
+            target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+              <path
+                d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z" />
+            </svg>
+            App Store
+          </a>
+        </div>
+
+      </div>
+    </div>
+    <div class="apps__nav">
+      <button class="apps__nav-btn" id="appsPrev" aria-label="Previous app">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <path d="m15 18-6-6 6-6" />
+        </svg>
+      </button>
+      <button class="apps__nav-btn" id="appsNext" aria-label="Next app">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <path d="m9 18 6-6-6-6" />
+        </svg>
+      </button>
+    </div>
+  </section>
+
+  <!-- Contact -->
+  <section class="contact" id="contact">
+    <p class="contact__overline reveal"><span class="section__idx">04</span> What's Next?</p>
+    <h2 class="contact__heading reveal stagger-1">Let's Build<br>Something Great<span
+        style="color: var(--accent)">.</span></h2>
+    <p class="contact__text reveal stagger-2">
+      Whether it's a product idea, a team that needs an end-to-end builder, or just a conversation about mobile — I'm
+      all ears.
+    </p>
+    <a href="mailto:hakangolge@icloud.com" class="btn-magnetic reveal stagger-3">
+      Say Hello
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path d="M5 12h14" />
+        <path d="m12 5 7 7-7 7" />
+      </svg>
+    </a>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="footer__inner">
+      <p class="footer__credit">Designed & Built by Hakan GOLGE</p>
+      <div class="footer__socials">
+        <a href="https://github.com/hakanglg" target="_blank" rel="noopener" aria-label="GitHub">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+            <path
+              d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z" />
+          </svg>
+        </a>
+        <a href="https://www.linkedin.com/in/hakangolge/" target="_blank" rel="noopener" aria-label="LinkedIn">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+            <path
+              d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" />
+          </svg>
+        </a>
+        <a href="https://hakangolge.medium.com/" target="_blank" rel="noopener" aria-label="Medium">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+            <path
+              d="M13.54 12a6.8 6.8 0 01-6.77 6.82A6.8 6.8 0 010 12a6.8 6.8 0 016.77-6.82A6.8 6.8 0 0113.54 12zm7.42 0c0 3.54-1.51 6.42-3.38 6.42-1.87 0-3.39-2.88-3.39-6.42s1.52-6.42 3.39-6.42 3.38 2.88 3.38 6.42M24 12c0 3.17-.53 5.75-1.19 5.75-.66 0-1.19-2.58-1.19-5.75s.53-5.75 1.19-5.75C23.47 6.25 24 8.83 24 12z" />
+          </svg>
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/main.js"></script>
 </body>
+
 </html>
