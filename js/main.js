@@ -67,14 +67,23 @@
 
   const nav = document.getElementById('nav');
 
+  let lastNavY = Math.max(0, window.scrollY);
+
   function handleNavScroll() {
-    if (window.scrollY > 50) {
-      nav.classList.add('nav--scrolled');
+    const maxY = document.documentElement.scrollHeight - window.innerHeight;
+    const y = Math.max(0, Math.min(window.scrollY, maxY));
+    nav.classList.toggle('nav--scrolled', y > 50);
+    if (y <= nav.offsetHeight || document.body.classList.contains('no-scroll')) {
+      nav.classList.remove('nav--hidden');
+    } else if (Math.abs(y - lastNavY) >= 6) {
+      nav.classList.toggle('nav--hidden', y > lastNavY);
     } else {
-      nav.classList.remove('nav--scrolled');
+      return;
     }
+    lastNavY = y;
   }
 
+  handleNavScroll();
   window.addEventListener('scroll', handleNavScroll, { passive: true });
 
   // ===========================
@@ -158,56 +167,20 @@
   });
 
   // ===========================
-  // Apps Horizontal Scroll
-  // ===========================
+  // Product category filters
+  const filters = document.querySelector('.product-filters');
+  filters.hidden = false;
+  filters.addEventListener('click', event => {
+    const selected = event.target.closest('button');
+    if (!selected) return;
+    for (const button of filters.querySelectorAll('button')) {
+      button.setAttribute('aria-pressed', String(button === selected));
+    }
+    for (const card of document.querySelectorAll('.product-grid .app-card')) {
+      card.hidden = selected.dataset.filter !== 'all' && selected.dataset.filter !== card.dataset.kind;
+    }
+  });
 
-  const appsTrack = document.getElementById('appsTrack');
-  const appsPrev = document.getElementById('appsPrev');
-  const appsNext = document.getElementById('appsNext');
-
-  if (appsTrack && appsPrev && appsNext) {
-    const scrollAmount = 440;
-
-    appsNext.addEventListener('click', () => {
-      appsTrack.scrollBy({ left: scrollAmount, behavior: 'smooth' });
-    });
-
-    appsPrev.addEventListener('click', () => {
-      appsTrack.scrollBy({ left: -scrollAmount, behavior: 'smooth' });
-    });
-
-    // Drag to scroll
-    let isDragging = false;
-    let startX = 0;
-    let scrollLeft = 0;
-
-    appsTrack.addEventListener('mousedown', (e) => {
-      isDragging = true;
-      startX = e.pageX - appsTrack.offsetLeft;
-      scrollLeft = appsTrack.scrollLeft;
-      appsTrack.style.cursor = 'grabbing';
-    });
-
-    appsTrack.addEventListener('mouseleave', () => {
-      isDragging = false;
-      appsTrack.style.cursor = 'grab';
-    });
-
-    appsTrack.addEventListener('mouseup', () => {
-      isDragging = false;
-      appsTrack.style.cursor = 'grab';
-    });
-
-    appsTrack.addEventListener('mousemove', (e) => {
-      if (!isDragging) return;
-      e.preventDefault();
-      const x = e.pageX - appsTrack.offsetLeft;
-      const walk = (x - startX) * 1.5;
-      appsTrack.scrollLeft = scrollLeft - walk;
-    });
-  }
-
-  // ===========================
   // Magnetic Button Effect
   // ===========================
 
@@ -226,3 +199,11 @@
     });
   });
 })();
+
+const languageLink = document.querySelector('.language-link');
+const languageDestination = languageLink.href;
+function syncLanguageSection() {
+  languageLink.href = languageDestination + window.location.hash;
+}
+syncLanguageSection();
+window.addEventListener('hashchange', syncLanguageSection);
