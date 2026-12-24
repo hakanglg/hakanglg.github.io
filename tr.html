@@ -24,7 +24,7 @@
     <link rel="alternate" hreflang="en" href="https://hakangolge.com/" />
     <link rel="alternate" hreflang="tr" href="https://hakangolge.com/tr.html" />
 
-    <link rel="stylesheet" href="css/style.css?v=orbit-intro" />
+    <link rel="stylesheet" href="css/style.css?v=krom1" />
     <!-- Favicon -->
     <link rel="icon" type="image/svg+xml" href="favicon.svg" />
     <link rel="icon" type="image/png" href="favicon.png" />
@@ -39,6 +39,7 @@
     </div>
     <script src="js/intro.js"></script>
     <main>
+      <canvas class="chrome" aria-hidden="true"></canvas>
       <section id="hero">
         <header>
           <a class="logo" href="#hero" aria-label="Hakan Gölge">HG<span>.</span></a>
@@ -99,7 +100,7 @@
           </div>
         </header>
 
-        <div class="scene"><canvas width="900" height="900" aria-hidden="true"></canvas></div>
+        <div class="scene" aria-hidden="true"></div>
         <div class="title">
           <h1><span>Hakan</span> <span>Gölge</span></h1>
           <div class="caption">
@@ -189,20 +190,14 @@
       </dialog>
 
       <div id="apps">
-        <section class="showcase" aria-label="Öne çıkan projeler" hidden>
+        <section class="showcase" aria-label="Projeler" hidden>
           <div class="stage">
-            <div class="stage-top">
-              <h2>Öne çıkanlar</h2>
-              <a href="#archive">Tüm projeler ↓</a>
-            </div>
+            <a class="skip-list" href="#archive">Tüm projeler ↓</a>
             <div class="feature-copy" aria-live="polite"></div>
-            <div class="device-space" aria-hidden="true">
-              <div class="rings"><i></i><i></i><i></i></div>
-              <div class="device"><div class="display"></div></div>
-            </div>
+            <div class="props" aria-hidden="true"></div>
             <div class="stage-bottom">
               <button aria-label="Önceki uygulama">←</button>
-              <span class="count">01</span>
+              <span class="count">1</span>
               <div class="track"><i></i></div>
               <span class="feature-total"></span>
               <button aria-label="Sonraki uygulama">→</button>
@@ -223,8 +218,9 @@
           </div>
           <div class="product-grid">
             <!-- Düzenek -->
-            <div class="app-card project-duzenek" data-screen="assets/screens/duzenek.webp" data-kind="saas">
+            <div class="app-card project-duzenek" data-shape="scissors" data-screen="assets/app/duzenek.webp" data-kind="saas">
               <div class="product-cover">
+                <img src="assets/chrome/scissors.webp" alt="" width="640" height="640" loading="lazy" class="still" />
                 <img src="assets/products/duzenek.webp" alt="" loading="lazy" class="app-card__icon" />
               </div>
               <div class="app-card__category">SaaS · Web & PWA</div>
@@ -262,14 +258,10 @@
             </div>
 
             <!-- Pixivo -->
-            <div class="app-card project-pixivo" data-kind="apps">
+            <div class="app-card project-pixivo" data-shape="camera" data-screen="assets/app/pixivo.webp" data-kind="apps">
               <div class="product-cover">
-                <img src="assets/products/pixivo.webp" alt="" loading="lazy" class="app-card__icon" /><img
-                  src="assets/screens/pixivo.webp"
-                  alt="Pixivo uygulama ekranı"
-                  loading="lazy"
-                  class="product-screen"
-                />
+                <img src="assets/chrome/camera.webp" alt="" width="640" height="640" loading="lazy" class="still" />
+                <img src="assets/products/pixivo.webp" alt="" loading="lazy" class="app-card__icon" />
               </div>
               <div class="app-card__category">Fotoğraf ve video</div>
               <h3 lang="en" class="app-card__name">Pixivo</h3>
@@ -300,14 +292,10 @@
             </div>
 
             <!-- TatarAI -->
-            <div class="app-card project-tatarai" data-kind="apps">
+            <div class="app-card project-tatarai" data-shape="flower" data-screen="assets/app/tatarai.webp" data-kind="apps">
               <div class="product-cover">
-                <img src="assets/products/tatarai.webp" alt="" loading="lazy" class="app-card__icon" /><img
-                  src="assets/tatarai-preview.webp"
-                  alt="TatarAI uygulama ekranı"
-                  loading="lazy"
-                  class="product-screen"
-                />
+                <img src="assets/chrome/flower.webp" alt="" width="640" height="640" loading="lazy" class="still" />
+                <img src="assets/products/tatarai.webp" alt="" loading="lazy" class="app-card__icon" />
               </div>
               <div class="app-card__category">Üretkenlik</div>
               <h3 lang="en" class="app-card__name">TatarAI</h3>
@@ -337,14 +325,10 @@
             </div>
 
             <!-- Setwise -->
-            <div class="app-card project-setwise" data-kind="apps">
+            <div class="app-card project-setwise" data-shape="dumbbell" data-screen="assets/app/setwise.webp" data-kind="apps">
               <div class="product-cover">
-                <img src="assets/products/setwise.webp" alt="" loading="lazy" class="app-card__icon" /><img
-                  src="assets/setwise-preview.webp"
-                  alt="Setwise uygulama ekranı"
-                  loading="lazy"
-                  class="product-screen"
-                />
+                <img src="assets/chrome/dumbbell.webp" alt="" width="640" height="640" loading="lazy" class="still" />
+                <img src="assets/products/setwise.webp" alt="" loading="lazy" class="app-card__icon" />
               </div>
               <div class="app-card__category">Sağlık ve spor</div>
               <h3 lang="en" class="app-card__name">Setwise</h3>
@@ -375,14 +359,10 @@
             </div>
 
             <!-- PDF Maker -->
-            <div class="app-card project-xovapdf" data-kind="apps">
+            <div class="app-card project-xovapdf" data-shape="clip" data-screen="assets/app/xovapdf.webp" data-kind="apps">
               <div class="product-cover">
-                <img src="assets/products/xovapdf.webp" alt="" loading="lazy" class="app-card__icon" /><img
-                  src="assets/screens/xovapdf.webp"
-                  alt="PDF Maker uygulama ekranı"
-                  loading="lazy"
-                  class="product-screen"
-                />
+                <img src="assets/chrome/clip.webp" alt="" width="640" height="640" loading="lazy" class="still" />
+                <img src="assets/products/xovapdf.webp" alt="" loading="lazy" class="app-card__icon" />
               </div>
               <div class="app-card__category">Üretkenlik</div>
               <h3 lang="en" class="app-card__name">PDF Maker</h3>
@@ -412,12 +392,11 @@
             </div>
 
             <!-- Çiftliğim -->
-            <div
-              class="app-card project-ciftligim"
-              data-screen="assets/screens/ciftligim.webp"
+            <div class="app-card project-ciftligim" data-shape="tractor" data-screen="assets/app/ciftligim.webp"
               data-kind="apps"
             >
               <div class="product-cover">
+                <img src="assets/chrome/tractor.webp" alt="" width="640" height="640" loading="lazy" class="still" />
                 <img src="assets/products/ciftligim.webp" alt="" loading="lazy" class="app-card__icon" />
               </div>
               <div class="app-card__category">Tarım</div>
@@ -448,12 +427,11 @@
             </div>
 
             <!-- Gece Vardiyası -->
-            <div
-              class="app-card project-gecevardiyasi"
-              data-screen="assets/screens/gecevardiyasi.webp"
+            <div class="app-card project-gecevardiyasi" data-shape="receiver" data-screen="assets/app/gecevardiyasi.webp"
               data-kind="games"
             >
               <div class="product-cover">
+                <img src="assets/chrome/receiver.webp" alt="" width="640" height="640" loading="lazy" class="still" />
                 <img src="assets/products/gecevardiyasi.webp" alt="" loading="lazy" class="app-card__icon" />
               </div>
               <div class="app-card__category">Oyunlar</div>
@@ -484,8 +462,9 @@
             </div>
 
             <!-- Lumira AI -->
-            <div class="app-card project-lumira" data-screen="assets/screens/lumira.webp" data-kind="apps">
+            <div class="app-card project-lumira" data-shape="mic" data-screen="assets/app/lumira.webp" data-kind="apps">
               <div class="product-cover">
+                <img src="assets/chrome/mic.webp" alt="" width="640" height="640" loading="lazy" class="still" />
                 <img src="assets/products/lumira.webp" alt="" loading="lazy" class="app-card__icon" />
               </div>
               <div class="app-card__category">Eğitim</div>
@@ -519,12 +498,11 @@
             </div>
 
             <!-- Early Access Empire -->
-            <div
-              class="app-card project-earlyaccessempire"
-              data-screen="assets/screens/earlyaccessempire.webp"
+            <div class="app-card project-earlyaccessempire" data-shape="crown" data-screen="assets/app/earlyaccessempire.webp"
               data-kind="games"
             >
               <div class="product-cover">
+                <img src="assets/chrome/crown.webp" alt="" width="640" height="640" loading="lazy" class="still" />
                 <img
                   src="assets/products/earlyaccessempire-hd.webp"
                   alt=""
@@ -562,12 +540,11 @@
             </div>
 
             <!-- Stack Hunter -->
-            <div
-              class="app-card project-stackhunter"
-              data-screen="assets/screens/stackhunter.webp"
+            <div class="app-card project-stackhunter" data-shape="coins" data-screen="assets/app/stackhunter.webp"
               data-kind="games"
             >
               <div class="product-cover">
+                <img src="assets/chrome/coins.webp" alt="" width="640" height="640" loading="lazy" class="still" />
                 <img src="assets/products/stackhunter.webp" alt="" loading="lazy" class="app-card__icon" />
               </div>
               <div class="app-card__category">Oyunlar</div>
@@ -599,8 +576,9 @@
                 Yakında App Store’da
               </span>
             </div>
-            <div class="app-card project-bozkir" data-screen="assets/screens/bozkir.webp" data-kind="games">
+            <div class="app-card project-bozkir" data-shape="shield" data-screen="assets/app/bozkir.webp" data-kind="games">
               <div class="product-cover">
+                <img src="assets/chrome/shield.webp" alt="" width="640" height="640" loading="lazy" class="still" />
                 <img src="assets/products/bozkir.webp" alt="" loading="lazy" class="app-card__icon" />
               </div>
               <div class="app-card__category">Oyunlar</div>
@@ -616,8 +594,9 @@
                 <li>Süreli savaş</li>
               </ul>
             </div>
-            <div class="app-card project-consol" data-screen="assets/screens/consol.webp" data-kind="games">
+            <div class="app-card project-consol" data-shape="gamepad" data-screen="assets/app/consol.webp" data-kind="games">
               <div class="product-cover">
+                <img src="assets/chrome/gamepad.webp" alt="" width="640" height="640" loading="lazy" class="still" />
                 <img src="assets/products/consol.svg" alt="" loading="lazy" class="app-card__icon" />
               </div>
               <div class="app-card__category">Oyunlar</div>
@@ -639,12 +618,10 @@
       <section class="section" id="about">
         <div class="section__container">
           <div class="section__header">
-            <span class="section__idx">02</span>
             <h2 class="section__title">Hakkımda</h2>
-            <div class="section__line"></div>
           </div>
           <div class="about__layout">
-            <div class="portrait" aria-hidden="true"><canvas data-form="2"></canvas></div>
+            <div class="portrait" aria-hidden="true"></div>
             <div class="profile">
               <div class="about__text">
                 <p>
@@ -698,12 +675,11 @@
       <section class="section" id="experience">
         <div class="section__container">
           <div class="section__header">
-            <span class="section__idx">03</span>
             <h2 class="section__title">Deneyim</h2>
-            <div class="section__line"></div>
           </div>
           <div class="career">
             <div class="year" aria-hidden="true">
+              <i class="body"></i>
               <span>2025</span>
               <div class="years-line"></div>
             </div>
@@ -779,9 +755,9 @@
       </section>
 
       <section id="contact">
-        <div class="final-art" aria-hidden="true"><canvas data-form="1"></canvas></div>
+        <div class="final-art" aria-hidden="true"></div>
         <h2>İletişim</h2>
-        <a class="primary" href="mailto:hakangolge@icloud.com">hakangolge@icloud.com ↗</a>
+        <a class="primary" href="mailto:hakangolge@icloud.com">hakangolge@icloud.com ↗︎</a>
         <div class="hero__socials">
           <a href="https://github.com/hakanglg" target="_blank" rel="noopener" aria-label="GitHub">
             <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
@@ -813,8 +789,8 @@
         <a href="#hero">Başa dön ↑</a>
       </section>
     </main>
-    <script src="js/sculpture.js?v=sequence"></script>
-    <script src="js/main.js?v=menu1"></script>
-    <script src="js/sequence.js?v=featured8"></script>
+    <script src="js/chrome.js?v=1"></script>
+    <script src="js/main.js?v=krom1"></script>
+    <script src="js/sequence.js?v=krom1"></script>
   </body>
 </html>
