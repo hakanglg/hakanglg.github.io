@@ -1053,7 +1053,7 @@ h2 {
   inset: 0;
   background: linear-gradient(115deg, #ffffff1c, transparent 34%);
 }
-/* the web platform and the landscape game */
+/* the web platform */
 .wide .object {
   left: 66%;
   top: 28%;
@@ -2081,23 +2081,23 @@ button.detail-art:after {
 }
 
 /* Landscape screenshots */
-.poster-image:is([src$="/stackhunter.webp"], [src$="/duzenek.webp"]) {
+.poster-image[src$="/duzenek.webp"] {
   width: 92%;
   max-width: none;
   height: auto;
   border-radius: 1.8% / 4%;
 }
-.lightbox[open]:has(img:is([src$="/stackhunter.webp"], [src$="/duzenek.webp"])) {
+.lightbox[open]:has(img[src$="/duzenek.webp"]) {
   display: grid;
   place-items: center;
 }
-.lightbox img:is([src$="/stackhunter.webp"], [src$="/duzenek.webp"]) {
+.lightbox img[src$="/duzenek.webp"] {
   width: min(100%, 1752px);
   max-height: 100dvh;
   object-fit: contain;
 }
 @media (max-width: 740px) {
-  .detail-art:has(img:is([src$="/stackhunter.webp"], [src$="/duzenek.webp"])) {
+  .detail-art:has(img[src$="/duzenek.webp"]) {
     height: calc(43vw + 124px);
   }
   .detail-art:has(img[src$="/duzenek.webp"]) {

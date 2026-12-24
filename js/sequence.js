@@ -52,7 +52,7 @@
     object.className = "object";
     const device = document.createElement("div");
     device.className = "device";
-    if (["duzenek", "stackhunter"].includes(name)) prop.classList.add("wide", name);
+    if (name === "duzenek") prop.classList.add("wide", name);
     for (let k = 0; k < 6; k++) device.append(document.createElement("b"));
     const display = document.createElement("div");
     display.className = "display";
