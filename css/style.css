@@ -252,6 +252,9 @@ h1 {
   width: 100%;
   justify-content: space-between;
 }
+.whole {
+  white-space: nowrap;
+}
 .caption,
 .hero-base,
 .section__idx,

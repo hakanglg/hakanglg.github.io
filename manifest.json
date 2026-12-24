@@ -1,11 +1,11 @@
 {
-  "name": "Hakan GOLGE — Mobile Developer",
+  "name": "Hakan GOLGE — Mobile & Full-Stack Developer",
   "short_name": "Hakan GOLGE",
   "start_url": ".",
   "display": "standalone",
   "background_color": "#0C0C0E",
   "theme_color": "#0C0C0E",
-  "description": "Mobile developer specializing in Flutter and iOS development.",
+  "description": "Mobile and full-stack developer building products across mobile, web and backend.",
   "orientation": "portrait-primary",
   "icons": [
     {
