@@ -294,8 +294,10 @@ float coin(vec3 p,float r){
 float form(vec3 p){
  float d=1e3;
  p.y+=.18;
- for(int i=0;i<6;i++){
-  float f=float(i);
+ // only the two coins next to this height can be the nearest
+ float n=clamp(floor((p.y+.55)/.158),0.,4.);
+ for(int i=0;i<2;i++){
+  float f=n+float(i);
   d=min(d,coin(p-vec3(.07*sin(f*2.3)-.12,-.55+.158*f,.06*cos(f*1.7)-.08),.47));
  }
  vec3 q=p-vec3(-.02,.62,.0);
@@ -366,16 +368,24 @@ float form(vec3 p){
 })();
 
 function Chrome(canvas) {
-  const gl = canvas.getContext("webgl2", { alpha: true, antialias: false, powerPreference: "high-performance" });
+  const gl = canvas.getContext("webgl2", {
+    alpha: true,
+    antialias: false,
+    powerPreference: "high-performance",
+    failIfMajorPerformanceCaveat: true, // no graphics chip: the pictures are the smoother choice
+  });
   if (!gl) return null;
+  // Some browsers draw without a graphics chip and do not say so.
+  const chip = gl.getExtension("WEBGL_debug_renderer_info");
+  if (/swiftshader|llvmpipe|software|basic render/i.test(gl.getParameter(chip ? chip.UNMASKED_RENDERER_WEBGL : gl.RENDERER))) return null;
   const parallel = gl.getExtension("KHR_parallel_shader_compile");
   const vertex = `#version 300 es
-in vec2 a;out vec2 v;uniform float E;void main(){v=a*E;gl_Position=vec4(a,0.,1.);}`;
+in vec2 a;out vec2 v;uniform float E,K;void main(){v=((a+1.)*K-1.)*E;gl_Position=vec4(a,0.,1.);}`;
   const head = `#version 300 es
 precision highp float;
 #define PI 3.14159265
 in vec2 v;out vec4 o;
-uniform mat3 R;uniform float t,melt,px,wob,lit;uniform vec3 tone,dim;uniform sampler2D scr;
+uniform mat3 R;uniform float t,melt,px,wob,lit,first;uniform vec3 tone,dim;uniform vec2 at0;uniform sampler2D scr,ahead;
 float smin(float a,float b,float k){float h=max(k*1.6-abs(a-b),0.)/(k*1.6);return min(a,b)-h*h*k*.4;}
 float smax(float a,float b,float k){return -smin(-a,-b,k);}
 float rbox(vec3 p,vec3 b,float r){vec3 q=abs(p)-b+r;return length(max(q,0.))+min(max(q.x,max(q.y,q.z)),0.)-r;}
@@ -395,21 +405,42 @@ float map(vec3 p){
  // the shape draws in while a drop grows out of its middle and swallows it
  float k=mix(1.,.38,melt);
  float drop=length(p)-mix(-.28,.52,melt)-melt*(.08*sin(3.4*p.x+t*2.1)*sin(3.9*p.y-t*1.7)+.045*sin(5.*p.z+t*2.6));
- return smin(form(p/k)*k,drop,.02+.2*melt);
+ if(melt>=1.)return drop;
+ return smin(form(p/k)*k+.3*smoothstep(.88,1.,melt),drop,.02+.2*melt);
 }
 float panel(float x,float w,float b){return 1.-smoothstep(w,w+b,abs(x));}
 void main(){
  vec3 ro=vec3(0.,0.,5.),rd=normalize(vec3(v,-5.));
  vec3 O=ro*R,D=rd*R; // the ray in the shape's own space
- float b=dot(O,D),q=b*b-dot(O,O)+BOUND*BOUND;
+ float b=dot(O,D),d;
+ // First pass: one thick ray for every 8 by 8 pixels finds how far all of them can go without meeting the metal.
+ if(first>0.){
+  float c=7.4*px,q=b*b-dot(O,O)+(BOUND+c)*(BOUND+c);
+  o=vec4(1.);
+  if(q<0.)return;
+  q=sqrt(q);
+  float s=-b-q,far=-b+q;
+  for(int i=0;i<STEPS;i++){
+   d=map(O+D*s)*STEP-c*s*.2;
+   if(d<c*.3)break;
+   s+=d;
+   if(s>far)return;
+  }
+  float e=floor(clamp((s-3.6)/2.8,0.,.99)*65535.);
+  o=vec4(floor(e/256.)/255.,mod(e,256.)/255.,0.,1.);
+  return;
+ }
+ float q=b*b-dot(O,O)+BOUND*BOUND;
  if(q<0.){o=vec4(0.);return;}
+ vec2 w=texelFetch(ahead,ivec2((gl_FragCoord.xy-at0)*.125),0).rg;
+ if(w.x>.997&&w.y>.997){o=vec4(0.);return;}
  q=sqrt(q);
- float s=-b-q,far=-b+q,d,near=1e3,at=s;
+ float s=max(-b-q,3.6+2.8*(w.x*255.*256.+w.y*255.)/65535.),far=-b+q,near=1e3,at=s,fine=max(.0012,px*.5);
  bool hit=false;
  for(int i=0;i<STEPS;i++){
   d=map(O+D*s);
   if(d<near){near=d;at=s;}
-  if(d<.0012){hit=true;break;}
+  if(d<fine){hit=true;break;}
   s+=d*STEP;
   if(s>far)break;
  }
@@ -426,7 +457,7 @@ void main(){
  // what the metal sees of itself
  vec3 m=reflect(D,n);
  float shade=0.,k=1.;
- for(int i=min(0,int(t));i<4;i++){float w=.07+.11*float(i);shade+=k*max(0.,w-map(L+m*w+n*.012));k*=.72;}
+ for(int i=min(0,int(t));i<3;i++){float w=.08+.15*float(i);shade+=k*max(0.,w-map(L+m*w+n*.012));k*=.68;}
  float crease=clamp(1.-max(0.,.12-map(L+n*.12))*5.5,0.,1.);
  float occ=exp(-shade*2.5)*mix(.45,1.,crease);
  vec3 N=R*n,P=R*L;
@@ -521,6 +552,20 @@ void main(){
   }
   const glowProgram = build(glow);
 
+  // Where the first pass leaves its distances
+  const COARSE = 512;
+  const ahead = gl.createTexture();
+  gl.activeTexture(gl.TEXTURE1);
+  gl.bindTexture(gl.TEXTURE_2D, ahead);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, COARSE, COARSE, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+  for (const side of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, side, gl.NEAREST);
+  const target = gl.createFramebuffer();
+  gl.bindFramebuffer(gl.FRAMEBUFFER, target);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, ahead, 0);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  gl.bindTexture(gl.TEXTURE_2D, null);
+  gl.activeTexture(gl.TEXTURE0);
+
   const blank = gl.createTexture();
   gl.bindTexture(gl.TEXTURE_2D, blank);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([0, 0, 0, 255]));
@@ -530,12 +575,17 @@ void main(){
     if (!image || !image.complete || !image.naturalWidth) return null;
     if (textures.has(image)) return textures.get(image);
     textures.set(image, null);
+    const small = { resizeWidth: 64, resizeHeight: 128 };
+    // From the file itself the copy is decoded in the background; from the picture it would hold up the page.
     if (window.createImageBitmap)
-      createImageBitmap(image, { resizeWidth: 64, resizeHeight: 128 })
-        .then((small) => {
+      fetch(image.currentSrc || image.src, { cache: "force-cache" })
+        .then((file) => (file.ok ? file.blob() : Promise.reject()))
+        .then((blob) => createImageBitmap(blob, small))
+        .catch(() => createImageBitmap(image, small))
+        .then((copy) => {
           const texture = gl.createTexture();
           gl.bindTexture(gl.TEXTURE_2D, texture);
-          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, small);
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, copy);
           gl.generateMipmap(gl.TEXTURE_2D);
           gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
           gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
@@ -562,6 +612,17 @@ void main(){
     prepared: (name) => name in programs,
     ready: (name) => prepare(name).ready(),
     screen: screenTexture,
+    // Milliseconds the graphics chip needs for one body; the canvas has to be cleared afterwards
+    time(options, count = 5) {
+      const pixel = new Uint8Array(4);
+      const wait = () => gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel);
+      this.body(options);
+      wait();
+      const start = performance.now();
+      for (let i = 0; i < count; i++) this.body(options);
+      wait();
+      return (performance.now() - start) / count;
+    },
     clear() {
       gl.viewport(0, 0, canvas.width, canvas.height);
       gl.clearColor(0, 0, 0, 0);
@@ -572,6 +633,8 @@ void main(){
       const { program, u } = glowProgram;
       gl.useProgram(program);
       gl.viewport(0, 0, canvas.width, canvas.height);
+      gl.uniform1f(u.K, 1);
+      gl.uniform1f(u.E, 1);
       gl.uniform2f(u.c, x, canvas.height - y);
       gl.uniform2f(u.size, w, h);
       gl.uniform3fv(u.tone, tone);
@@ -579,14 +642,15 @@ void main(){
       gl.uniform1f(u.base, base);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     },
-    body({ form, x, y, r, time = 0, melt = 0, tone, screen, turn = [0, 0, 0], wobble = 0.006, dim = [0, 0, 0] }) {
+    body({ form, x, y, r, time = 0, melt = 0, tone, screen, turn = [0, 0, 0], wobble = 0.006, dim = [0, 0, 0], pass }) {
       const { program, u } = prepare(form);
       const texture = screenTexture(screen);
       const pose = SHAPES[form].turn;
       const edge = 1.2;
       gl.useProgram(program);
       const size = Math.ceil(r * edge * 2);
-      gl.viewport(Math.round(x - size / 2), Math.round(canvas.height - y - size / 2), size, size);
+      const left = Math.round(x - size / 2),
+        bottom = Math.round(canvas.height - y - size / 2);
       gl.uniform1f(u.E, edge);
       gl.uniform1f(u.px, 1 / r);
       gl.uniform1f(u.t, time);
@@ -600,8 +664,29 @@ void main(){
         false,
         rotation(pose[0] + turn[0], pose[1] + turn[1], pose[2] + turn[2] + time * (SHAPES[form].spin || 0)),
       );
+      gl.uniform1i(u.ahead, 1);
+      gl.uniform2f(u.at0, left, bottom);
+
+      const tiles = Math.min(COARSE, Math.ceil(size / 8));
+      gl.activeTexture(gl.TEXTURE1);
+      gl.bindTexture(gl.TEXTURE_2D, null);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, target);
+      gl.invalidateFramebuffer(gl.FRAMEBUFFER, [gl.COLOR_ATTACHMENT0]);
+      gl.disable(gl.BLEND);
+      gl.viewport(0, 0, tiles, tiles);
+      gl.uniform1f(u.K, (tiles * 8) / size);
+      gl.uniform1f(u.first, 1);
+      if (pass !== 2) gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      gl.bindTexture(gl.TEXTURE_2D, ahead);
+      gl.activeTexture(gl.TEXTURE0);
       gl.bindTexture(gl.TEXTURE_2D, texture || blank);
-      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      gl.enable(gl.BLEND);
+      gl.viewport(left, bottom, size, size);
+      gl.uniform1f(u.K, 1);
+      gl.uniform1f(u.first, 0);
+      if (pass !== 1) gl.drawArrays(gl.TRIANGLES, 0, 3);
     },
   };
 }

@@ -24,7 +24,8 @@
     <link rel="alternate" hreflang="en" href="https://hakangolge.com/" />
     <link rel="alternate" hreflang="tr" href="https://hakangolge.com/tr.html" />
 
-    <link rel="stylesheet" href="css/style.css?v=krom1" />
+    <link rel="preload" href="assets/fonts/anton-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="css/style.css?v=krom2" />
     <!-- Favicon -->
     <link rel="icon" type="image/svg+xml" href="favicon.svg" />
     <link rel="icon" type="image/png" href="favicon.png" />
@@ -32,12 +33,10 @@
   </head>
 
   <body>
-    <div id="intro" hidden aria-hidden="true">
-      <img src="assets/orbit.webp" alt="" fetchpriority="high" width="160" height="160" />
-      <strong>HG<span>.</span></strong>
-      <i></i>
+    <div id="intro" hidden role="status" aria-label="Yükleniyor">
+      <b aria-hidden="true">0</b>
     </div>
-    <script src="js/intro.js"></script>
+    <script src="js/intro.js?v=krom2"></script>
     <main>
       <canvas class="chrome" aria-hidden="true"></canvas>
       <section id="hero">
@@ -789,8 +788,8 @@
         <a href="#hero">Başa dön ↑</a>
       </section>
     </main>
-    <script src="js/chrome.js?v=1"></script>
-    <script src="js/main.js?v=krom1"></script>
-    <script src="js/sequence.js?v=krom1"></script>
+    <script src="js/chrome.js?v=krom2"></script>
+    <script src="js/main.js?v=krom2"></script>
+    <script src="js/sequence.js?v=krom2"></script>
   </body>
 </html>

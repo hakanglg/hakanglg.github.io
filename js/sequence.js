@@ -50,7 +50,6 @@
     prop.className = "prop";
     const object = document.createElement("i");
     object.className = "object";
-    object.style.backgroundImage = `url(assets/chrome/${project.dataset.shape}.webp)`;
     const device = document.createElement("div");
     device.className = "device";
     if (["duzenek", "stackhunter"].includes(name)) prop.classList.add("wide", name);
@@ -103,16 +102,27 @@
       }
   }
   // Without room for a pinned stage the arrows alone change the project.
-  const pinned = () => showcase.offsetHeight - stage.offsetHeight > 10;
+  let travel = 0;
+  const pinned = () => travel > 10;
 
   /* The chrome body */
-  let engine = canvas && Chrome(canvas);
+  let engine = canvas && typeof Chrome === "function" ? Chrome(canvas) : null;
   const VIOLET = [0.35, 0.27, 0.85];
   const jobShapes = ["scooter", "truck", "knot"];
   const heroShapes = ["knot", "braid", "loop"];
   let heroShape = 0,
     job = 0,
-    scale = Math.min(devicePixelRatio, innerWidth < 760 ? 1.75 : 2);
+    // The metal is soft by nature, so more pixels than this only cost time.
+    finest = Math.min(devicePixelRatio, innerWidth < 760 ? 1.75 : 1.5),
+    scale = finest,
+    coarsest = 0.7,
+    beat = 16.7;
+
+  // Pictures of the objects, for browsers and moments without WebGL
+  function pictures() {
+    for (const { object, shape } of scenes) object.style.backgroundImage = `url(assets/chrome/${shape}.webp)`;
+  }
+  if (!engine) pictures();
 
   // A body keeps its shape until it has melted, whatever the scroll position asks for.
   function body() {
@@ -134,25 +144,29 @@
     return Math.max(melt, state.soft * state.soft * (3 - 2 * state.soft));
   }
 
-  // Shapes are compiled one at a time, in the order they will be needed.
+  // While the page is still closed the shapes are compiled side by side, two more at every step; later one
+  // at a time. The order is the one they will be needed in.
   let warming = false;
   const fresh = [];
-  function warm(from) {
+  let warm = 0;
+  const everything = [...new Set(["knot", ...scenes.map((s) => s.shape), "braid", ...jobShapes, "at", "loop"])];
+  function prepareAll(from) {
     warming = true;
+    warm = 0;
     const mine = engine;
-    const next = [...scenes.slice(from), ...scenes.slice(0, from)].map((s) => s.shape);
-    next.push("braid", ...jobShapes, "at", "loop");
+    const wanted = [...new Set(["knot", ...[...scenes.slice(from), ...scenes.slice(0, from)].map((s) => s.shape), ...everything])];
+    let started = 0;
     (function step() {
       if (engine !== mine) return;
-      while (next.length && engine.prepared(next[0])) {
-        if (!engine.ready(next[0])) return setTimeout(step, 40);
-        fresh.push(next.shift());
-        request();
-      }
-      if (next.length) {
-        engine.prepare(next[0]);
-        setTimeout(step, 40);
-      }
+      const limit = loading ? Math.min(wanted.length, (started += 2)) : 1;
+      for (const name of wanted.slice(0, limit)) engine.prepare(name);
+      for (let i = 0; i < Math.min(limit, wanted.length); )
+        if (engine.ready(wanted[i])) {
+          const [form] = wanted.splice(i, 1);
+          fresh.push([form, 1], [form, 2]);
+        } else i++;
+      if (fresh.length) request();
+      if (wanted.length) setTimeout(step, 30);
     })();
   }
 
@@ -166,6 +180,7 @@
     return { x: a.left - b.left + a.width / 2, y: a.top - b.top + a.height / 2, r: a.width / 2 };
   };
   function measure() {
+    travel = showcase.offsetHeight - stage.offsetHeight;
     spots = scenes.map(({ object }) => box(object, stage));
     heroSpot = box($(".scene"), hero);
     if (engine) {
@@ -190,7 +205,8 @@
   function draw(now) {
     frame = 0;
     const gap = now - before;
-    if (!reduced.matches && now > busy && gap < 30) return request();
+    // Sixty pictures a second are plenty while nobody touches the page.
+    if (!reduced.matches && now > busy && gap < 14) return request();
     const dt = Math.min(0.05, gap / 1000);
     before = now;
     if (!reduced.matches) clock += dt;
@@ -201,7 +217,16 @@
     const vh = innerHeight;
     const frameBox = showcase.getBoundingClientRect();
     const top = stage.getBoundingClientRect().top;
-    const travel = frameBox.height - stage.offsetHeight;
+    // Everything is read before anything is changed, so the browser lays the page out once.
+    const heroTop = hero.getBoundingClientRect().top;
+    const years = career.getBoundingClientRect();
+    const places = [
+      [bodies.about, $(".portrait"), "braid", { yaw: whirl * 0.5 }],
+      !narrow.matches && [bodies.years, $(".year .body"), null, {}],
+      [bodies.contact, $(".final-art"), "at", {}],
+    ]
+      .filter(Boolean)
+      .map(([state, element, form, options]) => [state, element.getBoundingClientRect(), form, options]);
     const step = pinned() ? clamp(-frameBox.top / travel) * last : selected;
     const index = Math.min(last - 1, Math.floor(step));
     const part = step - index;
@@ -218,17 +243,41 @@
       device.style.transform = `rotateX(${5 + enter * 26 - leave * 18}deg) rotateY(${-15 + sway + flip - enter * 40}deg) rotateZ(${2.5 - sway * 0.16 + enter * 9}deg)`;
     } else if (frameBox.top < vh * 2.5) load(0);
 
-    const years = career.getBoundingClientRect();
     if (years.top < vh && years.bottom > 0) countYears(vh);
 
     if (!engine) return;
-    // The first drawing with a new shape is the slow one, so it happens here at the size of a dot.
-    if (fresh.length) engine.body({ form: fresh.shift(), x: 2, y: 2, r: 2, tone: VIOLET });
+    // The first drawing with a new shape is the slow one, so it happens here at the size of a dot,
+    // one of its two passes at a time.
+    if (fresh.length) {
+      const [form, pass] = fresh.shift();
+      engine.body({ form, pass, x: 2, y: 2, r: 2, tone: VIOLET });
+      if (pass === 2) warm++;
+    }
     engine.clear();
     const k = scale;
+    if (loading) {
+      // The drop everything will be made of
+      if (warm && !reduced.matches) {
+        document.documentElement.classList.add("chrome-on");
+        engine.body({
+          form: "knot",
+          melt: 1,
+          x: heroSpot.x * k,
+          y: vh * 0.47 * k,
+          r: heroSpot.r * (0.5 + 0.22 * opening.shown) * k,
+          time: clock * 0.7,
+          tone: VIOLET,
+          turn: [pointer[1], pointer[0] + clock * 0.2, 0],
+          wobble: 0.02,
+        });
+      }
+      return request();
+    }
+    // ...and unfolds into the first shape when the page opens
+    const folded = reduced.matches ? 0 : 1 - ease(0, 1, (now - opened) / 1100);
     const put = (state, form, melt, spot, options) => {
       if (spot.y + spot.r * 1.25 < 0 || spot.y - spot.r * 1.25 > height) return false;
-      melt = settle(state, form, melt, dt);
+      melt = Math.max(settle(state, form, melt, dt), folded);
       if (!engine.ready(state.form)) return true;
       engine.body({
         form: state.form,
@@ -253,7 +302,6 @@
     // From the hero to the stage it is one and the same body.
     if (frameBox.bottom > 0 || top > -vh) {
       const drop = reduced.matches ? (top > vh * 0.5 ? 0 : 1) : ease(0.1, 0.94, 1 - clamp(top / vh));
-      const heroTop = hero.getBoundingClientRect().top;
       const a = spots[index],
         b = spots[index + 1];
       const spot = {
@@ -282,6 +330,10 @@
           tone,
           k: 0.44 * light,
         });
+      if (folded) {
+        spot.x = mix(spot.x, heroSpot.x, folded);
+        spot.y = mix(spot.y, vh * 0.47, folded);
+      }
       const wave = drop < 1 ? 1 - Math.abs(drop * 2 - 1) : 1 - Math.abs(turn * 2 - 1);
       const melt = reduced.matches ? 0 : ease(0.06, 0.86, wave);
       const form = drop < 0.5 ? heroShapes[heroShape] : scenes[near].shape;
@@ -294,7 +346,7 @@
           {
             x: mix(heroSpot.x, spot.x, drop),
             y: mix(heroSpot.y + heroTop, spot.y, drop),
-            r: mix(heroSpot.r, spot.r, drop) * (drop < 1 ? 1 - 0.16 * Math.sin(drop * Math.PI) : 1),
+            r: mix(heroSpot.r, spot.r, drop) * (1 - 0.28 * folded) * (drop < 1 ? 1 - 0.16 * Math.sin(drop * Math.PI) : 1),
           },
           {
             tone: tone.map((v, i) => mix(VIOLET[i], v, drop)),
@@ -305,27 +357,103 @@
             roll: drop < 0.5 ? drop * 2 : 0,
           },
         ) || alive;
-      if (!warming && engine.ready("knot")) warm(near);
     }
-    const glued = (state, element, form, options) => {
-      const r = element.getBoundingClientRect();
-      if (!r.width || r.bottom < -vh * 0.6 || r.top > vh * 1.6) return;
-      alive = put(state, form, 0, { x: r.left + r.width / 2, y: r.top + r.height / 2, r: r.width / 2 }, options) || alive;
-    };
-    glued(bodies.about, $(".portrait"), "braid", { yaw: whirl * 0.5 });
-    if (!narrow.matches) glued(bodies.years, $(".year .body"), jobShapes[job], {});
-    glued(bodies.contact, $(".final-art"), "at", {});
+    if (!warming) prepareAll(near);
+    for (const [state, r, form, options] of places)
+      if (r.width && r.bottom > -vh * 0.6 && r.top < vh * 1.6)
+        alive =
+          put(
+            state,
+            form || jobShapes[job],
+            0,
+            { x: r.left + r.width / 2, y: r.top + r.height / 2, r: r.width / 2 },
+            options,
+          ) || alive;
 
     // Fewer pixels when the graphics chip cannot keep up; never fewer frames.
     if (now < busy && gap < 200) {
-      slow = gap > 24 ? slow + 1 : Math.max(0, slow - 0.35);
-      if (slow > 14 && scale > 0.8) {
-        scale *= 0.78;
+      slow = gap > beat * 1.6 ? slow + 1 : Math.max(0, slow - 0.35);
+      if (slow > 10 && scale > coarsest) {
+        scale = Math.max(coarsest, scale * 0.84);
         slow = 0;
         measure();
       }
     }
     if ((alive && !reduced.matches) || fresh.length) request();
+  }
+
+  /* Opening the page */
+  let loading = document.documentElement.classList.contains("loading"),
+    opened = -1e4;
+
+  // One look at the speed of this graphics chip decides how finely the metal is drawn.
+  function calibrate() {
+    const r = Math.min(300, canvas.width / 2.4, canvas.height / 2.4);
+    const sample = { form: "knot", x: canvas.width / 2, y: canvas.height / 2, r, tone: VIOLET };
+    const cost = Math.min(...[2, 3, 4, 4].map((count) => engine.time(sample, count))) / (r * r);
+    const largest = Math.max(heroSpot.r, ...spots.map((s) => s.r));
+    const fit = Math.sqrt((beat * 0.6) / (cost * 1.3)) / largest;
+    if (fit < 0.3) {
+      // Not even a coarse picture would move smoothly here.
+      engine = null;
+      canvas.remove();
+      controls.hidden = true;
+      document.documentElement.classList.remove("chrome-on");
+      return pictures();
+    }
+    scale = Math.max(0.7, Math.min(finest, fit));
+    coarsest = fit > 1.3 ? 1 : 0.7;
+    measure();
+  }
+
+  function begin() {
+    const start = performance.now();
+    const faces = ['400 80px Anton', '600 15px Manrope', '900 48px Display'];
+    let letters = 0;
+    for (const face of faces) document.fonts.load(face, "HAKAN GÖLGE").finally(() => letters++);
+    if (engine) prepareAll(Math.max(0, order.indexOf(location.hash.slice(1))));
+    // The shortest regular gap between two pictures is the rhythm of the screen.
+    const gaps = [];
+    let before = 0;
+    requestAnimationFrame(function tick(now) {
+      if (before && now - before > 5) gaps.push(now - before);
+      before = now;
+      if (gaps.length > 4) beat = Math.min(17, gaps.sort((a, b) => a - b)[Math.floor(gaps.length / 5)]);
+      if (loading) requestAnimationFrame(tick);
+    });
+    (function check() {
+      if (!loading) return;
+      const first = scenes.filter(({ screen }) => screen.src);
+      const parts = [
+        [letters, faces.length],
+        [first.filter(({ screen }) => screen.complete).length, first.length],
+        engine ? [warm, everything.length] : [1, 1],
+      ];
+      const share = parts.reduce((n, [a]) => n + a, 0) / parts.reduce((n, [, b]) => n + b, 0);
+      opening.progress(share);
+      // A slow connection or chip does not keep anyone waiting for long: the rest follows behind the open page.
+      const patience = engine && warm < everything.length ? 6000 : 3000;
+      if (share < 1 && performance.now() - start < patience) return setTimeout(check, 40);
+      if (engine && warm) calibrate();
+      opening.finish(open);
+    })();
+  }
+  function open() {
+    loading = false;
+    opened = performance.now();
+    busy = opened + 1800;
+    measure();
+    if (!navigator.connection?.saveData) setTimeout(fetchScreens, 1500);
+  }
+  async function fetchScreens() {
+    for (const { screen, src } of scenes) {
+      if (!screen.src) {
+        screen.onload = () => engine && engine.screen(screen);
+        screen.src = src;
+      }
+      await screen.decode().catch(() => {});
+      await new Promise((next) => setTimeout(next, 120));
+    }
   }
   function request() {
     if (!frame && !document.hidden) frame = requestAnimationFrame(draw);
@@ -340,6 +468,10 @@
   function countYears(vh) {
     const index = jobs.reduce((n, item, i) => (item.getBoundingClientRect().top < vh * 0.54 ? i : n), 0);
     const value = $(".exp-item__date", jobs[index]).textContent.match(/\d{4}/)[0];
+    if (job !== index || !career.style.getPropertyValue("--progress")) {
+      career.style.setProperty("--progress", (index + 1) / jobs.length);
+      jobs.forEach((item, i) => item.classList.toggle("current", index === i));
+    }
     job = index;
     const picture = narrow.matches || !engine ? `url(assets/chrome/${jobShapes[job]}.webp)` : "";
     const body = $(".year .body");
@@ -356,8 +488,6 @@
           { duration: 380 },
         );
     }
-    career.style.setProperty("--progress", (index + 1) / jobs.length);
-    jobs.forEach((item, i) => item.classList.toggle("current", index === i));
   }
 
   function go(next, smooth) {
@@ -401,6 +531,7 @@
     canvas.addEventListener("webglcontextlost", (event) => {
       event.preventDefault();
       engine = null;
+      pictures();
       fresh.length = 0;
       controls.hidden = true;
       document.documentElement.classList.remove("chrome-on");
@@ -443,4 +574,5 @@
   select(0);
   measure();
   if (order.includes(location.hash.slice(1))) requestAnimationFrame(visit);
+  if (loading) begin();
 })();

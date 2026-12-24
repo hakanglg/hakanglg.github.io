@@ -2142,45 +2142,65 @@ button.detail-art:after {
   }
 }
 
+/* While the page gets ready only the logo, the chrome drop and the count are there */
 #intro {
   position: fixed;
   inset: 0;
   z-index: 100;
-  display: grid;
-  place-content: center;
-  justify-items: center;
-  gap: 18px;
-  background: radial-gradient(ellipse at center, #20202a, var(--paper) 62%);
   pointer-events: none;
-  transition: clip-path .6s cubic-bezier(.75,0,.2,1);
-  clip-path: inset(0);
 }
-#intro img {
-  width: clamp(100px, 19vmin, 210px);
-  height: auto;
-  animation: orbit-intro 4s linear infinite;
+#intro b {
+  position: absolute;
+  left: var(--edge);
+  bottom: 2.5svh;
+  font:
+    400 min(27vw, 34svh)/1.1 Anton,
+    Impact,
+    sans-serif;
+  letter-spacing: -0.018em;
+  margin-left: -0.02em;
 }
-#intro strong {
-  font: 900 42px/1 Display,sans-serif;
-  letter-spacing: -.09em;
-  transform: skew(-12deg);
+#intro:after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 4px;
+  background: var(--accent);
+  transform: scaleX(var(--done, 0));
+  transform-origin: left;
 }
-#intro span {color:var(--accent)}
-#intro i {
-  width: 140px;
-  height: 2px;
-  background: #ffffff25;
-  overflow:hidden;
+#intro.done b {
+  transform: translateY(125%);
+  transition: transform 0.55s cubic-bezier(0.7, 0, 0.84, 0);
 }
-#intro i:after {
-  content:"";
-  display:block;
-  height:100%;
-  background:var(--accent);
-  animation: scanning 1s ease-in-out infinite;
+#intro.done:after {
+  opacity: 0;
+  transition: opacity 0.4s 0.1s;
 }
-#intro.done {clip-path:inset(0 0 100%)}
-#intro.done i:after {animation:none}
-#intro:not(.done):not([hidden]) ~ main .title h1 span {animation:none}
-@keyframes orbit-intro {to {transform:rotate(120deg)}}
-@keyframes scanning {from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+.loading {
+  overflow: hidden;
+}
+.loading main > :not(canvas) {
+  visibility: hidden !important;
+}
+.loading :is(.scene, .portrait, .final-art, .object) {
+  background: none !important;
+}
+.loading header .logo {
+  visibility: visible;
+}
+.loading .title h1 span {
+  animation: none !important;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.loading) #hero :is(nav, .tools, .caption, .hero-base) {
+    animation: appear 0.7s 0.35s backwards;
+  }
+  @keyframes appear {
+    from {
+      opacity: 0;
+    }
+  }
+}
